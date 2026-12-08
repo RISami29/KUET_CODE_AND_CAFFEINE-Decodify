@@ -12,12 +12,20 @@ export interface BestEntry {
   score: number;
 }
 
+export interface EndlessBest {
+  bestScore: number;
+  bestWave: number;
+  bestTimeSec: number;
+}
+
 export interface SaveData {
   version: 1;
   /** Level ids the player may enter. */
   unlocked: string[];
   /** Personal bests per level id. */
   best: Record<string, BestEntry>;
+  /** Optional endless survival high scores. */
+  endless?: EndlessBest;
 }
 
 const DEFAULT_UNLOCKED = ['1-1'];
@@ -37,10 +45,8 @@ function detectStorage(): StorageLike | null {
 }
 
 /**
- * Progress persistence. Deliberately boring: one JSON blob, one version field.
- *
- * If you add fields later, bump `version` and extend `migrate()` so old saves
- * keep working instead of silently resetting a participant's progress.
+ * Progress persistence. Backwards-compatible with version 1 saves while also
+ * tracking Endless Survival high scores.
  */
 export class SaveManager {
   private data: SaveData;
@@ -62,7 +68,7 @@ export class SaveManager {
 
   private migrate(raw: Partial<SaveData>): SaveData {
     if (raw.version !== 1) return defaultSave();
-    return {
+    const migrated: SaveData = {
       version: 1,
       unlocked:
         Array.isArray(raw.unlocked) && raw.unlocked.length > 0
@@ -70,6 +76,14 @@ export class SaveManager {
           : [...DEFAULT_UNLOCKED],
       best: raw.best && typeof raw.best === 'object' ? raw.best : {},
     };
+    if (raw.endless && typeof raw.endless === 'object') {
+      migrated.endless = {
+        bestScore: Number(raw.endless.bestScore ?? 0) || 0,
+        bestWave: Number(raw.endless.bestWave ?? 0) || 0,
+        bestTimeSec: Number(raw.endless.bestTimeSec ?? 0) || 0,
+      };
+    }
+    return migrated;
   }
 
   private persist(): void {
@@ -86,6 +100,7 @@ export class SaveManager {
       version: this.data.version,
       unlocked: [...this.data.unlocked],
       best: { ...this.data.best },
+      ...(this.data.endless ? { endless: { ...this.data.endless } } : {}),
     };
   }
 
@@ -120,6 +135,26 @@ export class SaveManager {
     this.data.best[levelId] = {
       coins: Math.max(previous?.coins ?? 0, entry.coins),
       score: Math.max(previous?.score ?? 0, entry.score),
+    };
+    this.persist();
+  }
+
+  endlessBest(): EndlessBest {
+    return (
+      this.data.endless ?? {
+        bestScore: 0,
+        bestWave: 0,
+        bestTimeSec: 0,
+      }
+    );
+  }
+
+  recordEndless(score: number, wave: number, timeSec: number): void {
+    const prev = this.endlessBest();
+    this.data.endless = {
+      bestScore: Math.max(prev.bestScore, score),
+      bestWave: Math.max(prev.bestWave, wave),
+      bestTimeSec: Math.max(prev.bestTimeSec, Math.floor(timeSec)),
     };
     this.persist();
   }

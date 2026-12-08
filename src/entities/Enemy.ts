@@ -2,12 +2,9 @@ import Phaser from 'phaser';
 import { DEPTH } from '@/config/game';
 
 /**
- * Base class for anything the player can stomp.
+ * Base class for hostile enemies the player can stomp, melee, or dash through.
  *
- * Subclasses implement `tick(time, delta)` and get physics, death handling and
- * a squashed "defeated" animation for free.
- *
- * Adding a new enemy is three small steps — see docs/CHALLENGES.md, challenge 2.
+ * Stronger future foes/bosses can set `resistsDash = true` or increase `hp`.
  */
 export abstract class Enemy extends Phaser.Physics.Arcade.Sprite {
   declare body: Phaser.Physics.Arcade.Body;
@@ -16,6 +13,10 @@ export abstract class Enemy extends Phaser.Physics.Arcade.Sprite {
   points = 100;
   /** How fast the enemy patrols, px/s. */
   speed = 60;
+  /** Hit points; ordinary enemies die in 1 hit. */
+  hp = 1;
+  /** Stronger future foes/bosses can set this to true to resist dash kills. */
+  resistsDash = false;
 
   constructor(scene: Phaser.Scene, x: number, y: number, texture: string, frame = 0) {
     super(scene, x, y, texture, frame);
@@ -32,7 +33,26 @@ export abstract class Enemy extends Phaser.Physics.Arcade.Sprite {
 
   protected abstract tick(time: number, delta: number): void;
 
-  /** Stomped: flatten, fade, then remove. */
+  /**
+   * Apply damage with knockback feedback. Returns true if the enemy died.
+   */
+  takeDamage(amount: number, fromX: number): boolean {
+    if (!this.alive) return false;
+    this.hp -= amount;
+    if (this.hp <= 0) {
+      this.kill();
+      return true;
+    }
+    const away = this.x < fromX ? -1 : 1;
+    this.body.setVelocity(away * 140, -140);
+    this.setTint(0xffffff);
+    this.scene.time.delayedCall(120, () => {
+      if (this.active && this.alive) this.clearTint();
+    });
+    return false;
+  }
+
+  /** Defeated: flatten, fade, then remove. */
   kill(): void {
     if (!this.alive) return;
     this.alive = false;

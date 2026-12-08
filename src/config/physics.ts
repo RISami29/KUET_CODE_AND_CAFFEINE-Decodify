@@ -6,39 +6,60 @@ import { TUNING_KEY } from './game';
  * These are deliberately mutable: the in-game tuning panel (`~`) edits this
  * object live, and the values are persisted to localStorage. Physics reads
  * them every frame, so changes are instant — no reload.
- *
- * See docs/TUNING.md for what each knob does and how to tune it.
  */
 export const TUNING = {
-  // TODO(workshop): tune these with the `~` panel, then paste your values here
-  // (challenge 5).
   /** Downward acceleration, px/s². Arcade physics world gravity. */
   gravity: 1900,
   /** Terminal fall speed, px/s. */
   maxFall: 900,
 
   /** Horizontal acceleration while a direction is held, px/s². */
-  runAccel: 2400,
+  runAccel: 2600,
   /** Deceleration when no direction is held on the ground, px/s². */
-  runDecel: 3000,
+  runDecel: 3200,
   /** Acceleration while airborne, px/s². Lower = floatier control. */
-  airAccel: 1700,
+  airAccel: 1850,
   /** Top running speed, px/s. */
-  maxRun: 265,
+  maxRun: 270,
 
   /** Instant upward speed applied on jump, px/s. Height ≈ v² / (2·gravity). */
   jumpVelocity: 650,
   /** Multiply upward velocity by this when jump is released early. */
   jumpCut: 0.45,
   /** Grace period after leaving a ledge where a jump still works, ms. */
-  coyoteMs: 110,
+  coyoteMs: 115,
   /** How early a jump press is remembered before landing, ms. */
-  jumpBufferMs: 130,
+  jumpBufferMs: 135,
+
+  /** Extra mid-air jumps allowed (1 = double jump). */
+  airJumps: 1,
+  /** Relative upward velocity of an air jump. */
+  airJumpMultiplier: 0.88,
+
+  /** Horizontal speed during a dash, px/s. */
+  dashSpeed: 560,
+  /** Duration of a dash burst, ms. */
+  dashDurationMs: 170,
+  /** Maximum dash energy capacity. */
+  dashEnergyMax: 100,
+  /** Energy spent per dash. */
+  dashEnergyCost: 50,
+  /** Dash energy regenerated per second. */
+  dashRegenPerSec: 32,
+  /** Max time between taps to trigger a double-tap dash, ms. */
+  doubleTapMs: 240,
+
+  /** Cooldown between melee lantern swipes, ms. */
+  attackCooldownMs: 280,
+  /** Reach of melee swipe in front of Finn, px. */
+  attackRange: 44,
+  /** Cooldown between lantern illumination pulses, ms. */
+  lanternCooldownMs: 900,
 
   /** Upward speed after stomping an enemy, px/s. */
   stompBounce: 430,
   /** Upward speed from a spring, px/s. */
-  springVelocity: 1000,
+  springVelocity: 980,
 
   /** Invulnerability window after taking a hit, ms. */
   invulnMs: 1200,
@@ -55,7 +76,6 @@ export interface TuningMeta {
   step: number;
   min: number;
   max: number;
-  /** Optional note shown under the label in the panel. */
   note?: string;
 }
 
@@ -77,6 +97,17 @@ export const TUNING_META: Record<TuningKey, TuningMeta> = {
   jumpCut: { label: 'jump cut', step: 0.05, min: 0.1, max: 1 },
   coyoteMs: { label: 'coyote time (ms)', step: 10, min: 0, max: 300 },
   jumpBufferMs: { label: 'jump buffer (ms)', step: 10, min: 0, max: 300 },
+  airJumps: { label: 'air jumps', step: 1, min: 0, max: 2 },
+  airJumpMultiplier: { label: 'air jump mult', step: 0.05, min: 0.5, max: 1.1 },
+  dashSpeed: { label: 'dash speed', step: 20, min: 300, max: 900 },
+  dashDurationMs: { label: 'dash duration (ms)', step: 10, min: 80, max: 350 },
+  dashEnergyMax: { label: 'dash energy max', step: 10, min: 50, max: 200 },
+  dashEnergyCost: { label: 'dash energy cost', step: 5, min: 20, max: 100 },
+  dashRegenPerSec: { label: 'dash regen / s', step: 2, min: 5, max: 80 },
+  doubleTapMs: { label: 'double-tap (ms)', step: 20, min: 120, max: 400 },
+  attackCooldownMs: { label: 'attack cd (ms)', step: 20, min: 120, max: 600 },
+  attackRange: { label: 'attack range (px)', step: 4, min: 24, max: 72 },
+  lanternCooldownMs: { label: 'lantern cd (ms)', step: 50, min: 300, max: 2000 },
   stompBounce: { label: 'stomp bounce', step: 10, min: 0, max: 900 },
   springVelocity: { label: 'spring power', step: 20, min: 0, max: 1800 },
   invulnMs: { label: 'invuln time (ms)', step: 100, min: 0, max: 4000 },

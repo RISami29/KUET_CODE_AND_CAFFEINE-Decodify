@@ -1,23 +1,15 @@
 import { registerEntity } from '@/core/Registry';
+import { Checkpoint } from '@/entities/Checkpoint';
 import { Coin } from '@/entities/Coin';
+import { EmberPickup } from '@/entities/EmberPickup';
 import { Goal } from '@/entities/Goal';
 import { MovingPlatform } from '@/entities/MovingPlatform';
 import { Npc } from '@/entities/Npc';
+import { StoryTrigger } from '@/entities/StoryTrigger';
+import { BrambleStalker } from '@/entities/enemies/BrambleStalker';
+import { ForestWisp } from '@/entities/enemies/ForestWisp';
+import { HollowGuardian } from '@/entities/enemies/HollowGuardian';
 import { Walker } from '@/entities/enemies/Walker';
-
-/**
- * ┌──────────────────────────────────────────────────────────────────┐
- * │  YOUR GAME LIVES HERE                                            │
- * └──────────────────────────────────────────────────────────────────┘
- *
- * Every object in a level JSON is created by a factory registered below.
- * `"type": "coin"` in JSON -> the coin factory -> `new Coin(...)`.
- *
- * The built-ins are registered first. Add your own in the PARTICIPANT ZONE.
- *
- * The factory receives pixel coordinates (the level loader has already
- * converted the tile position for you).
- */
 
 /* ------------------------------------------------------------ built-ins */
 
@@ -39,47 +31,53 @@ registerEntity('npc.keeper', (scene, spec) => {
   return new Npc(scene, spec.x, spec.y, {
     name: String(spec.name ?? 'Keeper'),
     lines: Array.isArray(spec.lines) ? spec.lines.map(String) : [],
-    // Optional: `"texture": "npc-smith"` in level JSON after preloading
-    // `assets/npc-smith.png`. See docs/CHARACTERS.md.
     texture: typeof spec.texture === 'string' ? spec.texture : undefined,
   });
 });
 
-/* ------------------------------------------------- PARTICIPANT ZONE ___ */
+/* -------------------------------------- Decodify: The Hollow Lantern ___ */
 
-// TODO(workshop): register your NPC here (challenge 1).
-// TODO(workshop): register your enemy here (challenge 2).
-// TODO(workshop): register your collectible here (challenge 6).
-//
-// One line each. The walkthroughs are in docs/CHALLENGES.md.
-//
-// Pattern:
-//   import { MyThing } from '@/entities/MyThing';
-//   registerEntity('my.thing', (scene, spec) => new MyThing(scene, spec.x, spec.y));
+registerEntity('enemy.stalker', (scene, spec) => {
+  return new BrambleStalker(scene, spec.x, spec.y, {
+    speed: spec.speed !== undefined ? Number(spec.speed) : undefined,
+    aggroRange: spec.aggroRange !== undefined ? Number(spec.aggroRange) : undefined,
+  });
+});
 
-/**
- * A second NPC type. Copy this pattern for your own characters.
- *
- *   import { Npc } from '@/entities/Npc';
- *
- *   registerEntity('npc.smith', (scene, spec) =>
- *     new Npc(scene, spec.x, spec.y, {
- *       name: 'Smith',
- *       lines: ['I fix things.', 'Mostly things I broke.'],
- *     }),
- *   );
- *
- * Then in any level JSON:
- *
- *   { "type": "npc.smith", "x": 12, "y": 13 }
- */
+registerEntity('enemy.wisp', (scene, spec) => {
+  return new ForestWisp(scene, spec.x, spec.y, {
+    speed: spec.speed !== undefined ? Number(spec.speed) : undefined,
+    range: spec.range !== undefined ? Number(spec.range) : undefined,
+  });
+});
 
-/**
- * Your first enemy. Copy `Walker` (src/entities/enemies/Walker.ts) to a new
- * file, change how it moves, then register it here.
- *
- *   import { MySlime } from '@/entities/enemies/MySlime';
- *   registerEntity('enemy.slime', (scene, spec) => new MySlime(scene, spec.x, spec.y));
- */
+registerEntity('boss.hollow_king', (scene, spec) => {
+  return new HollowGuardian(scene, spec.x, spec.y);
+});
 
-// Nothing else needed: importing this file runs the registrations.
+registerEntity('checkpoint.lantern', (scene, spec) => {
+  return new Checkpoint(
+    scene,
+    spec.x,
+    spec.y,
+    typeof spec.id === 'string' ? spec.id : undefined,
+  );
+});
+
+registerEntity('pickup.ember', (scene, spec) => {
+  return new EmberPickup(scene, spec.x, spec.y, spec.heal !== undefined ? Number(spec.heal) : 1);
+});
+
+registerEntity('trigger.outage', (scene, spec) => {
+  return new StoryTrigger(scene, spec.x, spec.y, {
+    kind: 'outage',
+    text: typeof spec.text === 'string' ? spec.text : undefined,
+  });
+});
+
+registerEntity('trigger.reveal', (scene, spec) => {
+  return new StoryTrigger(scene, spec.x, spec.y, {
+    kind: 'reveal',
+    text: typeof spec.text === 'string' ? spec.text : undefined,
+  });
+});

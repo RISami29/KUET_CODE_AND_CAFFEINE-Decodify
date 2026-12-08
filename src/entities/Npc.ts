@@ -1,20 +1,23 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME } from '@/config/game';
+import { bus } from '@/core/EventBus';
+import { sfx } from '@/core/sfx';
 import { TEX } from '@/core/textures';
 import type { GameScene } from '@/scenes/GameScene';
 
 export interface NpcOptions {
   name: string;
   lines: string[];
-  /** Optional texture key. Defaults to the built-in robot. */
+  /** Optional texture key. Defaults to the built-in NPC texture. */
   texture?: string;
 }
 
 /**
- * A friendly NPC with a speech bubble.
+ * Friendly story NPC (Elowen, Pip, carved clues, neutral creatures).
  *
- * This is the smallest possible "my own content" example: give it a name and
- * some lines in level JSON and it is alive. See docs/CHALLENGES.md.
+ * Shows a subtle `[E]` prompt when Finn approaches, auto-greets once so new
+ * players never miss key story beats, and advances dialogue cleanly on `E`
+ * into the HUD dialogue box.
  */
 export class Npc extends Phaser.Physics.Arcade.Sprite {
   declare body: Phaser.Physics.Arcade.StaticBody;
@@ -23,8 +26,9 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
   private lines: string[];
   private lineIndex = 0;
   private nextTalkAt = 0;
-  private bubble?: Phaser.GameObjects.Text;
+  private greeted = false;
   private label: Phaser.GameObjects.Text;
+  private prompt: Phaser.GameObjects.Text;
 
   constructor(scene: GameScene, x: number, y: number, options: NpcOptions) {
     super(scene, x, y, options.texture ?? TEX.npc);
@@ -34,85 +38,76 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
     scene.add.existing(this);
     scene.physics.add.existing(this, true);
     this.setDepth(DEPTH.npcs);
-    this.body.setSize(26, 28);
-    this.body.setOffset(3, 4);
+    this.body.setSize(32, 32);
+    this.body.setOffset(0, 0);
     scene.groups.npcs.add(this);
 
     this.label = scene.add
       .text(x, y + 19, this.npcName, {
         fontFamily: GAME.FONT,
         fontSize: '11px',
-        color: '#dbe7ff',
+        color: '#ffe9a8',
+        stroke: '#0b1220',
+        strokeThickness: 3,
       })
       .setOrigin(0.5, 0)
       .setDepth(DEPTH.npcs);
 
+    this.prompt = scene.add
+      .text(x, y - 24, '[E]', {
+        fontFamily: GAME.MONO,
+        fontSize: '11px',
+        color: '#ffd166',
+        backgroundColor: '#0b1220cc',
+        padding: { x: 4, y: 2 },
+      })
+      .setOrigin(0.5, 1)
+      .setDepth(DEPTH.npcs + 1)
+      .setAlpha(0);
+
+    // Subtle breathing / hopping idle motion for life
+    scene.tweens.add({
+      targets: this,
+      y: y - (options.texture === TEX.pip ? 3 : 1.5),
+      duration: options.texture === TEX.pip ? 520 : 1200,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
+
     this.once('destroy', () => {
       this.label.destroy();
-      this.bubble?.destroy();
+      this.prompt.destroy();
     });
   }
 
-  /**
-   * Replace the dialogue and restart at the first line.
-   *
-   * Use this for dynamic dialogue: give the NPC fallback lines in level JSON,
-   * then swap in generated lines when (and if) they arrive. See docs/AI.md.
-   */
+  /** Replace dialogue dynamically (e.g., optional AI Pip hints) and restart at line 0. */
   setLines(lines: string[]): void {
     if (lines.length === 0) return;
     this.lines = lines;
     this.lineIndex = 0;
   }
 
-  /** Show the next line. Ignored if the player is still reading. */
+  setPromptVisible(visible: boolean): void {
+    this.prompt.setAlpha(visible ? 1 : 0);
+  }
+
+  /** Called on overlap: auto-greets once on first approach so story beats aren't missed. */
+  onApproach(time: number): void {
+    if (!this.greeted) {
+      this.greeted = true;
+      this.talk(time);
+    }
+  }
+
+  /** Show the next line in the HUD dialogue box. */
   talk(time: number): void {
     if (time < this.nextTalkAt) return;
-    this.nextTalkAt = time + 1200;
+    this.nextTalkAt = time + 450;
 
     const line = this.lines[this.lineIndex % this.lines.length];
     this.lineIndex += 1;
-    this.showBubble(line);
-  }
-
-  private showBubble(line: string): void {
-    this.bubble?.destroy();
-
-    const bubble = this.scene.add
-      .text(this.x, this.y - 24, line, {
-        fontFamily: GAME.FONT,
-        fontSize: '12px',
-        color: '#0d1117',
-        backgroundColor: '#f4f8ff',
-        padding: { x: 8, y: 6 },
-        align: 'center',
-        wordWrap: { width: 200 },
-      })
-      .setOrigin(0.5, 1)
-      .setDepth(DEPTH.npcs + 1)
-      .setAlpha(0);
-
-    this.bubble = bubble;
-
-    this.scene.tweens.add({
-      targets: bubble,
-      alpha: 1,
-      y: bubble.y - 6,
-      duration: 140,
-      ease: 'Back.easeOut',
-    });
-
-    this.scene.time.delayedCall(3600, () => {
-      if (this.bubble !== bubble) return;
-      this.scene.tweens.add({
-        targets: bubble,
-        alpha: 0,
-        duration: 200,
-        onComplete: () => {
-          if (this.bubble === bubble) this.bubble = undefined;
-          bubble.destroy();
-        },
-      });
-    });
+    sfx.play('npc');
+    bus.emit('dialogue:show', { speaker: this.npcName, text: line });
   }
 }

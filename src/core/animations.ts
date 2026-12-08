@@ -2,10 +2,6 @@ import Phaser from 'phaser';
 import { TEX } from '@/core/textures';
 import type { PlayerSpec } from '@/content/player';
 
-/**
- * Animation definitions, built from the player spec so that swapping the hero
- * sheet is a data change rather than a code change.
- */
 export function registerAnimations(scene: Phaser.Scene, spec: PlayerSpec): void {
   const frames = (indices: number[]) => indices.map((frame) => ({ key: spec.texture, frame }));
 
@@ -23,6 +19,39 @@ export function registerAnimations(scene: Phaser.Scene, spec: PlayerSpec): void 
       { key: TEX.walker, frame: 1 },
     ],
     6,
+    -1,
+  );
+
+  create(
+    scene,
+    'stalker-prowl',
+    [
+      { key: TEX.stalker, frame: 0 },
+      { key: TEX.stalker, frame: 1 },
+    ],
+    5,
+    -1,
+  );
+
+  create(
+    scene,
+    'wisp-float',
+    [
+      { key: TEX.wisp, frame: 0 },
+      { key: TEX.wisp, frame: 1 },
+    ],
+    5,
+    -1,
+  );
+
+  create(
+    scene,
+    'hollow-king-idle',
+    [
+      { key: TEX.hollowKing, frame: 0 },
+      { key: TEX.hollowKing, frame: 1 },
+    ],
+    2,
     -1,
   );
 }

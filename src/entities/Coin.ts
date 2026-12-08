@@ -4,18 +4,19 @@ import { TEX } from '@/core/textures';
 import type { GameScene } from '@/scenes/GameScene';
 
 /**
- * A collectible coin. Bobs gently, pops when collected.
- *
- * Coins live in `scene.groups.coins`, which the game scene overlaps against
- * the player. Add new collectibles the same way.
+ * A collectible lantern shard (coin). Bobs gently, pops when collected.
+ * Includes a deterministic `collectKey` to prevent farming after checkpoint deaths.
  */
 export class Coin extends Phaser.Physics.Arcade.Image {
   declare body: Phaser.Physics.Arcade.Body;
 
+  readonly collectKey: string;
   collected = false;
 
   constructor(scene: GameScene, x: number, y: number) {
     super(scene, x, y, TEX.coin);
+    this.collectKey = `${scene.levelDef.id}:coin:${Math.round(x)},${Math.round(y)}`;
+
     scene.add.existing(this);
     scene.physics.add.existing(this);
 
@@ -27,7 +28,6 @@ export class Coin extends Phaser.Physics.Arcade.Image {
 
     scene.groups.coins.add(this);
 
-    // A tiny per-coin offset keeps a row of coins from bobbing in lockstep.
     scene.tweens.add({
       targets: this,
       y: y - 4,

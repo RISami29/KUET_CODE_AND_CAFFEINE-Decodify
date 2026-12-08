@@ -1,0 +1,111 @@
+{
+  "id": "6-2",
+  "world": 6,
+  "name": "Heart of the Forest: The Hollow King",
+  "theme": "heart_of_forest",
+  "playerStart": {
+    "x": 2,
+    "y": 14
+  },
+  "legend": {
+    "#": "solid",
+    "=": "oneway",
+    "^": "spike",
+    "S": "spring"
+  },
+  "hint": "Jump over the Hollow King's root waves and press [E] nearby 3 times to calm it with Elowen's lantern!",
+  "map": [
+    "....................................................................",
+    "....................................................................",
+    "....................................................................",
+    "....................................................................",
+    "....................................................................",
+    "....................................................................",
+    "....................................................................",
+    "....................................................................",
+    "....................................................................",
+    "....................................................................",
+    ".........................======............======...................",
+    "....................................................................",
+    "..............====..................................====............",
+    "....................................................................",
+    "....................................S...............................",
+    "####################################################################",
+    "####################################################################"
+  ],
+  "objects": [
+    {
+      "type": "npc.keeper",
+      "x": 7,
+      "y": 14,
+      "name": "Elowen",
+      "texture": "npc-elowen",
+      "lines": [
+        "Finn! You made it! The Hollow King woke before I could release the last root conduit.",
+        "Do not strike it\u2014it thinks the lantern is a weapon! Press [E] three times near it so it feels warmth and coexistence!"
+      ]
+    },
+    {
+      "type": "checkpoint.lantern",
+      "x": 12,
+      "y": 14,
+      "id": "cp-6-2"
+    },
+    {
+      "type": "pickup.ember",
+      "x": 16,
+      "y": 11
+    },
+    {
+      "type": "coin",
+      "x": 27,
+      "y": 9
+    },
+    {
+      "type": "coin",
+      "x": 29,
+      "y": 9
+    },
+    {
+      "type": "boss.hollow_king",
+      "x": 38,
+      "y": 13
+    },
+    {
+      "type": "coin",
+      "x": 45,
+      "y": 9
+    },
+    {
+      "type": "coin",
+      "x": 47,
+      "y": 9
+    },
+    {
+      "type": "npc.keeper",
+      "x": 54,
+      "y": 14,
+      "name": "Rowan's Sister",
+      "texture": "npc-sister",
+      "lines": [
+        "The roots are calm again! Come back to Lanternfall with me\u2014Rowan needs to hear that I chose to live in peace with the forest."
+      ]
+    },
+    {
+      "type": "npc.keeper",
+      "x": 58,
+      "y": 14,
+      "name": "Capt. Rowan",
+      "texture": "npc-rowan",
+      "lines": [
+        "I spent years guarding a story. I never thought to ask who it was keeping safe.",
+        "(Rowan lowers his spear.) Let's relight Lanternfall\u2014for both the Folk and the forest."
+      ]
+    },
+    {
+      "type": "goal",
+      "x": 64,
+      "y": 14
+    }
+  ]
+}

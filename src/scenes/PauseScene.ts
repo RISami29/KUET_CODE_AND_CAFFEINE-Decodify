@@ -1,7 +1,10 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME, SCENES } from '@/config/game';
-import { Button } from '@/ui/Button';
+import { registerLevel } from '@/levels/worlds';
+import { buildEndlessLevel, buildFreeRoamLevel } from '@/systems/EndlessGenerator';
+import { gameState } from '@/systems/GameState';
 import { input } from '@/systems/InputManager';
+import { Button } from '@/ui/Button';
 
 /** Pause overlay. Runs above the frozen game scene. */
 export class PauseScene extends Phaser.Scene {
@@ -14,6 +17,8 @@ export class PauseScene extends Phaser.Scene {
   create(data: { levelId?: string }): void {
     this.levelId = data.levelId ?? '1-1';
     input.clearTransient();
+    const isEndless = gameState.mode === 'endless';
+    const isFreeRoam = gameState.mode === 'freeroam';
 
     this.add
       .rectangle(0, 0, GAME.WIDTH, GAME.HEIGHT, 0x05080d, 0.72)
@@ -37,8 +42,20 @@ export class PauseScene extends Phaser.Scene {
       primary: true,
       onClick: () => this.resume(),
     });
-    new Button(this, GAME.WIDTH / 2, 292, 'Restart level', { onClick: () => this.restart() });
-    new Button(this, GAME.WIDTH / 2, 352, 'Quit to level select', { onClick: () => this.quit() });
+    new Button(
+      this,
+      GAME.WIDTH / 2,
+      292,
+      isEndless ? 'Restart Endless Run' : isFreeRoam ? 'New Free Roam Zone' : 'Restart chapter',
+      { onClick: () => this.restart() },
+    );
+    new Button(
+      this,
+      GAME.WIDTH / 2,
+      352,
+      isEndless || isFreeRoam ? 'Quit to Main Menu' : 'Quit to chapter select',
+      { onClick: () => this.quit() },
+    );
 
     this.add
       .text(GAME.WIDTH / 2, 424, 'ESC / P  resume      R  restart      Q  quit', {
@@ -65,7 +82,21 @@ export class PauseScene extends Phaser.Scene {
     manager.stop(SCENES.PAUSE);
     manager.stop(SCENES.HUD);
     manager.stop(SCENES.GAME);
-    manager.start(SCENES.GAME, { levelId: this.levelId });
+
+    if (gameState.mode === 'endless') {
+      const wave1 = buildEndlessLevel(1);
+      registerLevel(wave1);
+      gameState.startEndless();
+      manager.start(SCENES.GAME, { levelId: wave1.id });
+    } else if (gameState.mode === 'freeroam') {
+      const nextZone = gameState.advanceFreeRoamZone();
+      const zoneDef = buildFreeRoamLevel(nextZone);
+      registerLevel(zoneDef);
+      manager.start(SCENES.GAME, { levelId: zoneDef.id });
+    } else {
+      gameState.resetLevelState(this.levelId);
+      manager.start(SCENES.GAME, { levelId: this.levelId });
+    }
   }
 
   private quit(): void {
@@ -73,6 +104,8 @@ export class PauseScene extends Phaser.Scene {
     manager.stop(SCENES.PAUSE);
     manager.stop(SCENES.HUD);
     manager.stop(SCENES.GAME);
-    manager.start(SCENES.LEVEL_SELECT);
+    const target = gameState.mode === 'campaign' ? SCENES.LEVEL_SELECT : SCENES.TITLE;
+    gameState.reset();
+    manager.start(target);
   }
 }
