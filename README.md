@@ -156,44 +156,8 @@ docs/              Original starter and extension documentation
 
 The campaign registry in [`src/levels/worlds.ts`](src/levels/worlds.ts) defines the region and chapter order. The JSON maps describe terrain and entity placement, while the procedural generator in [`src/systems/EndlessGenerator.ts`](src/systems/EndlessGenerator.ts) creates the replayable modes. This separation allows the game to be extended without rewriting its core scene logic.
 
-## Testing and production build
-
-Run the submission verification before handing over the project:
-
-```bash
-npm run check
-```
-
-This checks the required Decodify naming, scans source files for common hardcoded key patterns, validates level definitions, type-checks the code, runs unit tests, and builds the application. Browser tests are a separate command:
-
-```bash
-npx playwright install chromium
-npm run test:e2e
-```
-
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Run the development server |
-| `npm run validate` | Validate non-template level JSON files |
-| `npm run typecheck` | Check TypeScript types |
-| `npm test` | Run Vitest unit tests |
-| `npm run test:e2e` | Run Playwright browser tests |
-| `npm run check` | Run the combined submission verification |
-| `npm run build` | Create the production build in `dist/` |
-| `npm run preview` | Serve the production build locally |
-| `npm run format` | Format project files with Prettier |
-
-To run the production build locally:
-
-```bash
-npm run build
-npm run preview
-```
-
-The `dist/` output can also be deployed to a static web host. A public AI-enabled deployment requires a separately configured gateway; Vite's development proxy is not a production backend.
-
 ## Quick walkthrough for judges
-
+### LINK: https://endearing-meringue-1bb184.netlify.app/
 1. Start **Campaign** and play chapter `1-1` to experience the narrative setup, traversal, NPC dialogue, and checkpoints.
 2. Return to Chapter Select and press `U` to access all 12 chapters. Use `Tab` to reach Act II.
 3. Try chapter `6-2` to see how the central lantern mechanic changes the final encounter.
@@ -212,3 +176,9 @@ The `dist/` output can also be deployed to a static web host. A public AI-enable
 
 **DECODIFY — THE HOLLOW LANTERN**  
 *The world is not divided into light and darkness. Sometimes, it just needs a different light.*
+
+## CONTRIBUTION
+Sheikh Rahatul Islam
+Md. Maksudur Rahman
+Maruf Rahman
+Amanat Aziz Khan
