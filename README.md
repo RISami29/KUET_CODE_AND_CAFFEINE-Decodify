@@ -3,7 +3,7 @@
 > A light can keep the darkness away. It can also keep the world apart.
 
 ### LINK: https://endearing-meringue-1bb184.netlify.app/
-### PRESENTATION: [video link](https://drive.google.com/file/d/1IPG6I-09J29gjblnh0aA1yyRcOZyZHkk/view?usp=sharing)
+### PRESENTATION: [VIDEO LINK](https://drive.google.com/file/d/1IPG6I-09J29gjblnh0aA1yyRcOZyZHkk/view?usp=sharing)
 
 **Decodify: The Hollow Lantern** is a narrative-driven 2D action-platformer built for the **Decode December — Online Preliminary Hackathon**. Explore a fractured fantasy kingdom, master lantern-powered movement and combat, and uncover a mystery that challenges the boundary between light and darkness.
 
@@ -181,10 +181,12 @@ The campaign registry in [`src/levels/worlds.ts`](src/levels/worlds.ts) defines 
 *The world is not divided into light and darkness. Sometimes, it just needs a different light.*
 
 ## CONTRIBUTION
+Code and Implementation
 Sheikh Rahatul Islam
 
 Md. Maksudur Rahman
 
+Overall Project Management and Deployment
 Maruf Rahman
 
 Amanat Aziz Khan
