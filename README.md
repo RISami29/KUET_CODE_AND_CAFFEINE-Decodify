@@ -181,12 +181,6 @@ The campaign registry in [`src/levels/worlds.ts`](src/levels/worlds.ts) defines 
 *The world is not divided into light and darkness. Sometimes, it just needs a different light.*
 
 ## CONTRIBUTION
-Code and Implementation
-Sheikh Rahatul Islam
+Code and Implementation: Sheikh Rahatul Islam & Md. Maksudur Rahman
 
-Md. Maksudur Rahman
-
-Overall Project Management and Deployment
-Maruf Rahman
-
-Amanat Aziz Khan
+Overall Project Management and Deployment: Maruf Rahman & Amanat Aziz Khan
