@@ -2,6 +2,9 @@
 
 > A light can keep the darkness away. It can also keep the world apart.
 
+### LINK: https://endearing-meringue-1bb184.netlify.app/
+### DEMO: video link
+
 **Decodify: The Hollow Lantern** is a narrative-driven 2D action-platformer built for the **Decode December — Online Preliminary Hackathon**. Explore a fractured fantasy kingdom, master lantern-powered movement and combat, and uncover a mystery that challenges the boundary between light and darkness.
 
 Built with **Phaser 3**, **TypeScript**, and **Vite**, the project expands the original Decodify starter into a 12-chapter adventure with three distinct game modes, original procedural visuals, synthesized audio, and optional AI-assisted gameplay hints.
